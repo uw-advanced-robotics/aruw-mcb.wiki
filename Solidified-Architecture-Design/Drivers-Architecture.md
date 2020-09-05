@@ -143,7 +143,7 @@ of the `HALDrivers` class, if we pass in `HALDrivers` to the `DjiMotorTxHandler`
 parameter `Drivers` is replaced with `HALDrivers` and the evaluation of functions such as
 `isReadyToSend` succeed since it is a member of `can`. It is important to realize that the
 `Drivers` template parameter **is not** the same as the `HALDrivers` class. It is just a template
-parameter, nothing more.
+parameter, which means it's a stand-in for another type name.
 
 The main key here is that we can pass in a drivers object without the need for passing around
 references or pointers, removing as much as possible global references to driver instances. The
