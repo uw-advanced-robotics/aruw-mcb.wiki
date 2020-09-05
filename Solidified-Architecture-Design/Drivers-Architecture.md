@@ -1,4 +1,6 @@
-Before reading this, you should get familiar with the command/subsystem framework. See ARUW-EDU's
+This page is designed to walk through how to interact with the codebase's drivers architecture.
+
+Before reading this, you should get familiar with the command/subsystem framework. See aruw-edu's
 [tank drive curriculum](https://gitlab.com/aruw/controls/aruw-edu/-/wikis/MCB-Exercises/Curriculum-Tank-Drive#code-architecture)
 for a simple overview of this portion of the codebase.
 
@@ -7,11 +9,16 @@ for a simple overview of this portion of the codebase.
 ## Overview
 
 The concept of a centralized list of usable "drivers" stems from the clutter that comes from
-decentralized object instances. It is somewhat common in C++ embedded systems to store global
-singletons in individual classes. A PWM controller, for example, may have a `getInstance()`
-function that other members use to interface with the singleton controller. This becomes cluttered
-and overwhelming when many singletons are introduced and when attempting to integrate these
-singletons into a unit test environment.
+global interface instances. In the same way that Java has a global `System.out` stream to
+let you print without first constructing an output object, our embedded systems need ways to
+interact with many types of outside devices. In general, we refer to these as "Input/Output"
+(I/O) interfaces. For example, turning an LED on or off would be a type of I/O, as is controlling
+a motor or reading a sensor. These interfaces are called global since all other parts of the
+codebase interact with the single instance of this interface. In some embedded devices, it is
+common for an interface to store a global instance of itself that all other parts of the code
+uses. This becomes cluttered and overwhelming when many global instances are introduced and
+stored in separate locations. The issues with this system become especially clear when attempting
+to integrate all the global instances into a unit test environment.
 
 The main drivers class present in this codebase is a container which stores static, global
 instances of common hardware and architecture interfaces. Members of this class are intended to be
@@ -21,67 +28,6 @@ down. All interfaces in this class are used to interact directly with single har
 architecture components.
 
 ## How the codebase is set up to interface with the drivers class
-
-Below is a partial diagram of the current drivers architecture. This diagram includes the majority
-of the motor and scheduling pieces. This also includes the chassis subsystem and associated chassis
-commands. This is not an inherent tree. Note that an arrow from block foo to block bar means
-that foo depends on bar.
-
-```mermaid
-graph TD;
-    Remote[Remote - D];
-    Mpu6500[Mpu6500 - D];
-    Can[Can - D];
-    CanRxHandler[CanRxHandler - D];
-    DjiMotorTxHandler[DjiMotorTxHandler - D];
-    CommandScheduler[CommandScheduler - D];
-    ControlOperatorInterface[ControlOperatorInterface - D];
-    CommandMapper[CommandMapper - D];
-    DjiMotor[DjiMotor - DO];
-    Subsystem[Subsystem - S];
-    Command[Command - C];
-    ChassisSubsystem[ChassisSubsystem - S];
-    ChassisDriveCommand[ChassisDriveCommand - C];
-    ChassisAutorotateCommand[ChassisAutorotateCommand - C];
-    ChassisWiggleCommand[ChassisWiggleCommand - C];
-    CanRxHandler-->Can;
-    DjiMotorTxHandler-->Can;
-    ControlOperatorInterface-->Remote;
-    CommandMapper-->Remote;
-    DjiMotor-->DjiMotorTxHandler;
-    DjiMotor-->CanRxHandler;
-    Subsystem-->CommandScheduler;
-    Command-->CommandScheduler;
-    Command-->CommandMapper;
-    ChassisSubsystem-->Subsystem;
-    ChassisSubsystem-->DjiMotor;
-    ChassisWiggleCommand-->Command;
-    ChassisWiggleCommand-->Mpu6500;
-    ChassisWiggleCommand-->ChassisSubsystem;
-    ChassisWiggleCommand-->ControlOperatorInterface;
-    ChassisAutorotateCommand-->Command;
-    ChassisAutorotateCommand-->Mpu6500;
-    ChassisAutorotateCommand-->ChassisSubsystem;
-    ChassisAutorotateCommand-->ControlOperatorInterface;
-    ChassisDriveCommand-->Command;
-    ChassisDriveCommand-->ChassisSubsystem;
-    ChassisDriveCommand-->ControlOperatorInterface;
-```
-
-Note the following states:
-- Drivers (labeled D in the diagram above): These interact with hardware and device objects.
-There is only one instance created while running on hardware, which is initialized once on startup.
-    - The CommandScheduler and CommandMapper are two special drivers. They do not interact with
-    hardware, but instead interact with Subsystems and Commands.
-- Device Objects (labeled DO in the diagram above): These are owned by a particular subsystem and
-are a way for the Subsystem or Command to interact with a Driver. An example would be a motor,
-which is owned by a Subsystem and interacts with a motor manager.
-- Subsystems (labeled S in the diagram above): These are user defined and particular to a robot.
-They interact with device objects or directly with drivers.
-- Commands (labeled C in the diagram above): These know about all of the above states and can
-interact with all of them freely.
-
-## Code implementation
 
 ### HALDrivers
 
@@ -103,19 +49,17 @@ As you can see, this class stores static instances of all the singletons. This i
 optimization and stability purposes as opposed to storing these drivers dynamically. Also note
 that certain drivers are templated on the `HALDrivers` class. Why this is done is explained below.
 
-### Drivers without dependencies
+### Drivers without and without dependencies
 
 In the `HALDrivers` class, certain classes are templated and certain ones are not. The ones that
-are not need no linkages to other drivers. The `Can` class, for example, does not depend on any
-other drivers. Instead it interacts with modm HALs.
+are not templated do not depend on other drivers. The `Can` class, for example, does not depend on
+any other drivers. Instead it interacts with modm HALs.
 
-### Drivers with dependencies
-
-The DjiMotorTxHandler, on the other hand, does rely on other drivers. Instead of using the
+The `DjiMotorTxHandler`, on the other hand, does rely on other drivers. Instead of using the
 `HALDrivers` class globally, for unit testing it is necessary to pass in a particular instance of
 the `HALDrivers` class to a particular driver. One option would be pass a pointer to the
 `HALDrivers` class to every object that requires it. The option that is used in the codebase
-utilizes C++ duck typing with template classes. Consider the `DjiMotorTxHandler`, partially
+utilizes C++ template classes. Consider the `DjiMotorTxHandler`, partially
 completed below:
 
 ```cpp
@@ -138,12 +82,11 @@ public:
 };  // class DjiMotorTxHandler
 ```
 
-I'm not going to go into how templates work here, but in short, since `can` is a static member
-of the `HALDrivers` class, if we pass in `HALDrivers` to the `DjiMotorTxHandler`, the template
-parameter `Drivers` is replaced with `HALDrivers` and the evaluation of functions such as
-`isReadyToSend` succeed since it is a member of `can`. It is important to realize that the
-`Drivers` template parameter **is not** the same as the `HALDrivers` class. It is just a template
-parameter, nothing more.
+In short, since `can` is a static member of the `HALDrivers` class, if we pass in `HALDrivers`
+to the `DjiMotorTxHandler`, the template parameter `Drivers` is replaced with `HALDrivers` and
+the evaluation of functions such as `isReadyToSend` succeed since it is a member of `can`. It is
+important to realize that the `Drivers` template parameter **is not** the same as the `HALDrivers`
+class. It is just a template parameter, nothing more.
 
 The main key here is that we can pass in a drivers object without the need for passing around
 references or pointers, removing as much as possible global references to driver instances. The
@@ -155,7 +98,9 @@ Removing global references allows for unit tests to be easily ran on an isolated
 you wanted to write unit tests for the `DjiMotorTxHandler` class and you want to mock the `Can`
 class. To do so, simply declare a new test drivers class that has static members of the classes
 that the `DjiMotorTxHandler` require, with a custom `CanMock` class with the name `can`, which
-will replace the `Can` class.
+will replace the `Can` class. Since our subsystems access the `Drivers` object's `can` member
+when looking for a CAN driver, we can declare a "fake" driver of the same name in our new Drivers
+class and it will be used as if it were a real driver.
 
 ```cpp
 class DjiMotorTxHandlerDriversMock
@@ -192,7 +137,7 @@ public:
 What is interesting here is that the `CanMock` class **does not** have to extend the `Can`
 class. This is optional, however if you are only mocking one function, it is easy to just extend
 the driver you are mocking, add the `mockable` macro to the front of the function you would like
-to override (see `mock_macros.hpp`), and then extend the driver and override the function. And
+to override (see `mock_macros.hpp`), and then extend the driver and override the function. A
 partial example of this with the `CanMock` and `Can` classes is below.
 
 Below we are overriding the `sendMessage` function.
@@ -222,9 +167,14 @@ public:
 };  // class CanMock
 ```
 
-Now that you have a class that fulfills the requirements of a `Can` class that has custom mock
-code in addition to a custom drivers class, the `DjiMotorTxHandlerDriversMock`, you may create
-a `DjiMotorTxHandler`, passing in the mock drivers class as a template parameter, like so:
+You now have a class that fulfills the requirements of a `Can` class that has custom mock
+(`CanMock`) and drivers code (`DjiMotorTxHandlerDriversMock`). Now you can create a
+`DjiMotorTxHandler`, passing in the mock drivers class as a template parameter, like so:
 
 ```cpp
 DjiMotorTxHandler<DjiMotorTxHandlerDriversMock> txHandlerTest;
+```
+
+Now if you call `txHandlerTest.processCanSendData()`, when the call the `sendMessage` occurs,
+the `DjiMotorTxHandler` will call `CanMock`'s `sendMessage` function, allowing us to validate
+the message that the `DjiMotorTxHandler` sends.
