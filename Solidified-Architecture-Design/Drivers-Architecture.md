@@ -100,7 +100,7 @@ public:
 ```
 
 As you can see, this class stores static instances of all the singletons. This is done for
-optimization and stability purposes as opposed to storing these drivers dynamically. Also note
+optimization and stability purposes as opposed to allocating these drivers dynamically. Also note
 that certain drivers are templated on the `HALDrivers` class. Why this is done is explained below.
 
 ### Drivers without dependencies
