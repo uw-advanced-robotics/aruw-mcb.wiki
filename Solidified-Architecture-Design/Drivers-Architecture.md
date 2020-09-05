@@ -117,7 +117,7 @@ Also included in the mock class are the vanilla `ErrorController` and `Leds` cla
 class.
 
 _**NOTE:** The name of the driver in a mock class is very important. It **must** be the same as
-that in the HALDrivers class in order for duck typing to work properly and your program to compile._
+that in the HALDrivers class in order for templating to work properly and your program to compile._
 
 The `CanMock` class can then look something like this:
 
