@@ -46,7 +46,7 @@ public:
 ```
 
 As you can see, this class stores static instances of all the singletons. This is done for
-optimization and stability purposes as opposed to storing these drivers dynamically. Also note
+optimization and stability purposes as opposed to allocating these drivers dynamically. Also note
 that certain drivers are templated on the `HALDrivers` class. Why this is done is explained below.
 
 ### Drivers without and without dependencies
@@ -58,8 +58,9 @@ any other drivers. Instead it interacts with modm HALs.
 The `DjiMotorTxHandler`, on the other hand, does rely on other drivers. Instead of using the
 `HALDrivers` class globally, for unit testing it is necessary to pass in a particular instance of
 the `HALDrivers` class to a particular driver. One option would be pass a pointer to the
-`HALDrivers` class to every object that requires it. The option that is used in the codebase
-utilizes C++ template classes. Consider the `DjiMotorTxHandler`, partially
+`HALDrivers` class to every object that requires it. Instead, our codebase utilizes C++ template
+classes. Consider the `DjiMotorTxHandler`, partially
+
 completed below:
 
 ```cpp
@@ -86,15 +87,17 @@ In short, since `can` is a static member of the `HALDrivers` class, if we pass i
 to the `DjiMotorTxHandler`, the template parameter `Drivers` is replaced with `HALDrivers` and
 the evaluation of functions such as `isReadyToSend` succeed since it is a member of `can`. It is
 important to realize that the `Drivers` template parameter **is not** the same as the `HALDrivers`
-class. It is just a template parameter, nothing more.
+class. It is just a template parameter, which means it's a stand-in for another type name.
 
-The main key here is that we can pass in a drivers object without the need for passing around
-references or pointers, removing as much as possible global references to driver instances. The
+The key here is that we can choose the type of drivers object at compile time, to avoid passing
+references or pointers. This allows us the versatility to use _fake_ drivers in our test environments,
+but use the real ones when running on-robot. It also means we can avoid the difficulties of static
+global variables.
 same template concept is applied to the device objects, subsystems, and commands.
 
 ### Mocking components of the drivers architecture
 
-Removing global references allows for unit tests to be easily ran on an isolated driver. Suppose
+Removing global references allows for unit tests to be easily written for an isolated driver. Suppose
 you wanted to write unit tests for the `DjiMotorTxHandler` class and you want to mock the `Can`
 class. To do so, simply declare a new test drivers class that has static members of the classes
 that the `DjiMotorTxHandler` require, with a custom `CanMock` class with the name `can`, which
