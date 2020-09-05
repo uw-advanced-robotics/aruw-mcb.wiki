@@ -114,7 +114,7 @@ other drivers. Instead it interacts with modm HALs.
 The DjiMotorTxHandler, on the other hand, does rely on other drivers. Instead of using the
 `HALDrivers` class globally, for unit testing it is necessary to pass in a particular instance of
 the `HALDrivers` class to a particular driver. One option would be pass a pointer to the
-`HALDrivers` class to every object that requires it. The option that is used in the codebase
+`HALDrivers` class to every object that requires it. Instead, our codebase
 utilizes C++ duck typing with template classes. Consider the `DjiMotorTxHandler`, partially
 completed below:
 
