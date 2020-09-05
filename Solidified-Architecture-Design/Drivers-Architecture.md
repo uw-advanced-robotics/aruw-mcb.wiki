@@ -145,8 +145,10 @@ parameter `Drivers` is replaced with `HALDrivers` and the evaluation of function
 `Drivers` template parameter **is not** the same as the `HALDrivers` class. It is just a template
 parameter, which means it's a stand-in for another type name.
 
-The main key here is that we can pass in a drivers object without the need for passing around
-references or pointers, removing as much as possible global references to driver instances. The
+The key here is that we can choose the type of drivers object at compile time, to avoid passing
+references or pointers. This allows us the versatility to use _fake_ drivers in our test environments,
+but use the real ones when running on-robot. It also means we can avoid the difficulties of static
+global variables.
 same template concept is applied to the device objects, subsystems, and commands.
 
 ### Mocking components of the drivers architecture
