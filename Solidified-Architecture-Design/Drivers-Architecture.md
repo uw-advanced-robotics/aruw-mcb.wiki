@@ -83,27 +83,27 @@ public:
 };  // class DjiMotorTxHandler
 ```
 
-In short, since `can` is a static member of the `HALDrivers` class, if we pass in `HALDrivers`
+Since `can` is a static member of the `HALDrivers` class, if we pass in `HALDrivers`
 to the `DjiMotorTxHandler`, the template parameter `Drivers` is replaced with `HALDrivers` and
 the evaluation of functions such as `isReadyToSend` succeed since it is a member of `can`. It is
 important to realize that the `Drivers` template parameter **is not** the same as the `HALDrivers`
 class. It is just a template parameter, which means it's a stand-in for another type name.
 
 The key here is that we can choose the type of drivers object at compile time, to avoid passing
-references or pointers. This allows us the versatility to use _fake_ drivers in our test environments,
-but use the real ones when running on-robot. It also means we can avoid the difficulties of static
-global variables.
-same template concept is applied to the device objects, subsystems, and commands.
+references or pointers. This allows us the versatility to use _fake_ drivers in our test
+environments, but use the real ones when running on-robot. It also means we can avoid the
+difficulties of static global variables. same template concept is applied to the device objects,
+subsystems, and commands.
 
 ### Mocking components of the drivers architecture
 
-Removing global references allows for unit tests to be easily written for an isolated driver. Suppose
-you wanted to write unit tests for the `DjiMotorTxHandler` class and you want to mock the `Can`
-class. To do so, simply declare a new test drivers class that has static members of the classes
-that the `DjiMotorTxHandler` require, with a custom `CanMock` class with the name `can`, which
-will replace the `Can` class. Since our subsystems access the `Drivers` object's `can` member
-when looking for a CAN driver, we can declare a "fake" driver of the same name in our new Drivers
-class and it will be used as if it were a real driver.
+Removing global references allows for unit tests to be easily written for an isolated driver.
+Suppose you would like to write unit tests for the `DjiMotorTxHandler` class. Out of necessity, you
+need to mock the `Can` class. Instead of passing `HALDrivers` as a template parameter to
+`DjiMotorTxHandler`, we can pass a custom drivers class that has a "fake" driver. The
+`DjiMotorTxHandler` will use it as if it were a real driver. Since we are mocking the member named
+`can`, we create a mock class called `CanMock` that we put in the custom drivers class as seen
+below.
 
 ```cpp
 class DjiMotorTxHandlerDriversMock
@@ -119,8 +119,8 @@ Also included in the mock class are the vanilla `ErrorController` and `Leds` cla
 `DjiMotorTxHandler` requires the `ErrorController` and the `ErrorController` requires the `Leds`
 class.
 
-_**NOTE:** The name of the driver in a mock class is very important. It **must** be the same as
-that in the HALDrivers class in order for templating to work properly and your program to compile._
+_**NOTE:** The name of the driver in a mock class is very important. It **must** be the same as that
+in the `HALDrivers` class in order for templating to work properly and your program to compile._
 
 The `CanMock` class can then look something like this:
 
@@ -137,10 +137,10 @@ public:
 };  // class CanMock
 ```
 
-What is interesting here is that the `CanMock` class **does not** have to extend the `Can`
-class. This is optional, however if you are only mocking one function, it is easy to just extend
-the driver you are mocking, add the `mockable` macro to the front of the function you would like
-to override (see `mock_macros.hpp`), and then extend the driver and override the function. A
+What is interesting here is that the `CanMock` class **does not** have to extend the `Can` class.
+This is optional, however if you are only mocking one function, it is recommended you do so. This
+can be done by extending the driver you are mocking, add the `mockable` macro to the front of the
+function you would like to override (see `mock_macros.hpp`), and then override the function. A
 partial example of this with the `CanMock` and `Can` classes is below.
 
 Below we are overriding the `sendMessage` function.
