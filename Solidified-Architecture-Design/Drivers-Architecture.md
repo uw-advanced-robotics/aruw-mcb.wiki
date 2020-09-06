@@ -53,7 +53,7 @@ that certain drivers are templated on the `HALDrivers` class. Why this is done i
 
 In the `HALDrivers` class, certain classes are templated and certain ones are not. The ones that
 are not templated do not depend on other drivers. The `Can` class, for example, does not depend on
-any other drivers. Instead it interacts with modm HALs.
+any other drivers. Instead it interacts with [modm](../Definitions#modm) [HALs](../Definitions#hardware-abstraction-layer-hal).
 
 The `DjiMotorTxHandler`, on the other hand, does rely on other drivers. Instead of using the
 `HALDrivers` class globally, for unit testing it is necessary to pass in a particular instance of
