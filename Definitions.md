@@ -92,3 +92,8 @@ abstract level rather than at a detailed hardware level.
 
 A set of libraries offering a hardware abstraction layer (HAL) to a higher level operating system
 (in our case the main programming running on the embedded device).
+
+### Unit tests
+
+A software test designed to check the functionality of a single, isolated component. Typically they
+are self contained and require few inputs and outputs.

@@ -97,7 +97,7 @@ subsystems, and commands.
 
 ### Mocking components of the drivers architecture
 
-Removing global references allows for unit tests to be easily written for an isolated driver.
+Removing global references allows for [unit tests](../Definitions#unit-tests) to be easily written for an isolated driver.
 Suppose you would like to write unit tests for the `DjiMotorTxHandler` class. Out of necessity, you
 need to mock the `Can` class. Instead of passing `HALDrivers` as a template parameter to
 `DjiMotorTxHandler`, we can pass a custom drivers class that has a "fake" driver. The
