@@ -44,7 +44,7 @@ via CAN. Motor controllers are identified by their unique ID.
 ### **M**ain **C**ontrol **B**oard (**MCB**)
 
 This board runs the custom firmware which we write. It receives input from sensors, the remote, and
-other auxiliary devices, and controls motors and actuators.
+other auxiliary devices, and controls motors and actuators. Currently the RoboMaster Type A board is used.
 
 <img src="./uploads/robomaster_type_a_board.PNG" alt="mcb" height=300px>
 
