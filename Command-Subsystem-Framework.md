@@ -6,16 +6,16 @@ programming possible.
 ## Subsystem
 
 A **subsystem** can be thought of as an organizational unit that encapsulates robot hardware into an
-interface that can be used. An example would be a wrist mechanism. A wrist mechanism would contain
+interface that can be used. One example of a subsytem would be a wrist mechanism. 'WristSubsystem' would contain
 the code necessary for controlling the wrist motors. The subsystem would provide a convenient API to
-control the motors. This level of encapsulation allows to easily modify and debug one portion of the
+control the motors. This level of encapsulation allows developers to easily modify and debug one portion of the
 robot code without impacting other parts.
 
 A simple block diagram of a wrist mechanism's subsystem is illustrated below.
 
 <img src="./uploads/wrist_subsystem_command_block_diagram_1.png" width=500px>
 
-The top section of the diagram illustrates what this subsystem encapsulates, whereas the bottom
+The top section of the diagram illustrates what this subsystem encapsulates, while the bottom
 section illustrates the public API that a wrist subsystem may have for a command to interact with.
 
 ### API details
@@ -36,7 +36,7 @@ A **command** defines an action that the robot should perform. To interact with 
 command will request access to an active subsystem and tell it what to do. Alternatively, a
 comprised command contains multiple commands and will attempt to connect to multiple active
 subsystems, scheduling the commands that it is comprised of in some fashion. An example command
-would be a "move wrist to grabbing position" command, which simply tells the wrist subsystem to
+would be a "move wrist to grabbing position" command, which tells the wrist subsystem to
 rotate the wrist into a grabbing position.
 
 A simple block diagram of a wrist mechanism's "extend wrist command" is illustrated below.
@@ -66,7 +66,7 @@ of.
 ## Command Scheduler
 
 The **command scheduler** is the central location where commands and subsystems are scheduled and
-ran. The scheduler ensures that commands are not attempting to use the same subsystem, which will
+run. The scheduler ensures that commands are not attempting to use the same subsystem, which would
 lead to undefined behavior. No two commands that require the same subsystem will ever be scheduled.
 This scheduler also removes commands when they are done being run. The command scheduler's `run`
 function is where all subsystems/commands are refreshed and updated. The singleton command

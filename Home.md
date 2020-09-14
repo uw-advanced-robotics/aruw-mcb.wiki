@@ -35,9 +35,9 @@ VSCode setup and a bare bones open source C++ embedded HAL generator called `mod
 of our code has been designed from the ground up in C++ since the end of last season. This codebase
 also is designed for longevity and testability in mind. Architecture has been designed such that
 control systems engineers are able to work with high level APIs, allowing more focus to be spent on
-improving control system code as opposed to monkeying around with low level HALs. Additionally, the
-architecture has been designed with unit tests in mind. Support for running unit tests in googletest
-and googlemock has been integrated into the repository. This is especially important as the amount
+improving control system code as opposed to working with low level HALs. Additionally, the
+architecture has been designed with unit tests in mind. Support for running unit tests in 'googletest'
+and 'googlemock' has been integrated into the repository. This is especially important as the amount
 of on-robot testing time the last year has been limited. These can be easily written, and a
 simulation framework has been set up such that all of our code can be compiled and ran on a Linux
 machine.
@@ -48,7 +48,7 @@ machine.
 
 ## Dependencies and Hardware/Software environment
 
-This is the hardware and software we use on our production soldier robot. Other miscellaneous
+The following is the hardware and software we use on our production standard robot. Miscellaneous
 hardware for other robots is not listed, but includes linear distance sensors and IMUs.
 
 ### Hardware
@@ -89,8 +89,8 @@ terminal](https://github.com/uw-advanced-robotics/aruw-mcb#building-and-running-
 section for compilation instructions.
 
 The README's installation guide provides instructions on how to install our development Docker
-container. If instead you would like to avoid using Docker, for complete but depreciated manual
-installation guides refer to the following pages:
+container. If you would like to avoid using Docker, refer to the following pages for complete but depreciated manual
+installation guides:
 - [Windows Setup](Windows-Setup)
 - [Windows WSL Setup](Windows-WSL-Setup)
 - [Debian Linux Setup](Debian-Linux-Setup)
@@ -127,22 +127,21 @@ For up-and-coming software development projects on each of our robots see our Gi
 page](https://gitlab.com/aruw/controls/aruw-mcb/-/milestones). Here you will find defined goals for
 upcoming quarters.
 
-Some large goals are as follows:
+Our general goals are as follows:
 
-- Moving forward, with a base architecture intact, we plan on beefing up our unit test suite and
-  integrating our code with a full simulator currently being developed. It is still unlikely that we
-  will be able to work fully with robots until potentially 2021 aside from short periods of
-  verification, so unit tests and simulation will have to be our main method of validation that we
+- With a base architecture in place, we are ready to expand our unit test suite and
+  integrate our code with a full simulator that is currently being developed. Due to the impact of the coronavirus outbreak, it is still unlikely that we
+  will be able to resume fully in-person with the robots until 2021, so unit tests and simulation will have to be our main method of validation that we
   will use while developing new systems.
-- We plan on improving integration with computer vision algorithms. This includes testing and
+- Improving integration with computer vision algorithms. This includes testing and
   integration of a more complex turret gimbal controller that utilizes path planning.
-- We plan on integrating a capacitor bank design into our soldier and optimizing chassis power
-  consumption. A lot of development has already gone into improving how we handled chassis power
-  optimization, and we plan on improving and integrating our chassis power limiting algorithm and
+- Integrating a capacitor bank design into our soldier and optimizing chassis power
+  consumption. since the 2018/2019 season, a lot of development has already gone into reworking how we handled chassis power
+  optimization, and we plan on improving our chassis power limiting algorithm and
   replacing our simple speed controller with a state space controller that optimizes current draw.
-- We plan on using the command/subsystem framework to build up a suite of subsystems, commands, and
+- Using the command/subsystem framework to build up a suite of subsystems, commands, and
   comprised commands to be used by the engineer robot. The command/subsystem framework will allow us
   to modularize and then heavily optimize automated collection.
-- We plan on expanding upon the in progress work being done on error logging and debugging that
+- Expanding the in-progress error logging and debugging work. This
   utilizes the RoboMaster OLED board and serial debugging interface to provide members with a more
   efficient method of tracking down hardware faults during the competition.
