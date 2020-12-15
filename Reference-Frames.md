@@ -12,21 +12,23 @@ j
 ## Equations of motion
 
 ```math
-x_{k, world} = x_{k - 1, world} + v_{x, chassis} \cdot cos \theta \cdot \delta + \frac{1}{2} \cdot v_{x, chassis} \cdot \cos{\theta_z} \cdot \delta^2\\\\
-y_{k, world} = y_{k - 1, world} + v_{y, chassis} \cdot cos \theta \cdot \delta + \frac{1}{2} \cdot v_{y, chassis} \cdot \sin{\theta_z} \cdot \delta^2
+x_{k, world} = x_{k - 1, world} + (v_{x, chassis} \cdot \cos{\theta_z} - v_{y, chassis} \sin{\theta_z}) \cdot \delta + \frac{1}{2} (v_{x, chassis} \cdot \cos{\theta_z} - v_{y, chassis} \cdot \sin{\theta_z}) \cdot \delta^2\\\\
+y_{k, world} = y_{k - 1, world} + (v_{x, chassis} \cdot \sin{\theta_z} - v_{y, chassis} \cos{\theta_z}) \cdot \delta + \frac{1}{2} (v_{x, chassis} \cdot \sin{\theta_z} + v_{y, chassis} \cdot \cos{\theta_z}) \cdot \delta^2
 ```
 
 ## Kalman filter related matrices and equations
 
 ### State vector, x
 
+All rotation is implicitly measured relative to the static world reference frame.
+
 ```math
 x = 
 \begin{bmatrix}
-x\\
-y\\
-v_x\\
-v_y\\
+x_{world}\\
+y_{world}\\
+v_{x, world}\\
+v_{y, world}\\
 \theta_x\\
 \theta_y\\
 \theta_z\\
@@ -44,10 +46,10 @@ Should the state vector include rotational acceleration?
 ```math
 x = 
 \begin{bmatrix}
-x\\
-y\\
-v_x\\
-v_y\\
+x_{world}\\
+y_{world}\\
+v_{x, world}\\
+v_{y, world}\\
 \theta_x\\
 \theta_y\\
 \theta_z\\
@@ -59,13 +61,22 @@ v_y\\
 
 ### State equation, f
 
+(without rotational acceleration)
+
+```math
+f(x) = 
+\begin{bmatrix}
+1 & 0 & \sigma & 0 & 0 & 0 & 0 & 0 & 0 & 0\\
+0 & 1 & 0 & \sigma & 0 & 0 & 0 & 0 & 0 & 0\\
+...
+\end{bmatrix}
 ### Measurement vector, z
 
 ```math
 z = 
 \begin{bmatrix}
-v_{x, wheels}\\
-v_{y, wheels}\\
+v_{x, chassis}\\
+v_{y, chassis}\\
 \theta_{x, IMU}\\
 \theta_{y, IMU}\\
 \theta_{z, IMU}\\
