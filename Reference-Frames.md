@@ -67,7 +67,6 @@ v_{y, world}\\
 f(x) = 
 \begin{bmatrix}
 1 & 0 & \sigma & 0 & 0 & 0 & 0 & 0 & 0 & 0\\
-0 & 1 & 0 & \sigma & 0 & 0 & 0 & 0 & 0 & 0
 \end{bmatrix}
 ### Measurement vector, z
 
