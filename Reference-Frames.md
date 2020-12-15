@@ -12,7 +12,7 @@ j
 ## Equations of motion
 
 ```math
-x_{k, world} = x_{k - 1, world} + (v_{x, chassis} \cdot \cos{\theta_z} - v_{y, chassis} \sin{\theta_z}) \cdot \delta + \frac{1}{2} (v_{x, chassis} \cdot \cos{\theta_z} - v_{y, chassis} \cdot \sin{\theta_z}) \cdot \delta^2\\\\
+x_{k, world} = x_{k - 1, world} + (v_{x, chassis} \cdot \cos{\theta_z} - v_{y, chassis} \sin{\theta_z}) \cdot \delta + \frac{1}{2} (v_{x, chassis} \cdot \cos{\theta_z} + v_{y, chassis} \cdot \sin{\theta_z}) \cdot \delta^2\\\\
 y_{k, world} = y_{k - 1, world} + (v_{x, chassis} \cdot \sin{\theta_z} - v_{y, chassis} \cos{\theta_z}) \cdot \delta + \frac{1}{2} (v_{x, chassis} \cdot \sin{\theta_z} + v_{y, chassis} \cdot \cos{\theta_z}) \cdot \delta^2
 ```
 
