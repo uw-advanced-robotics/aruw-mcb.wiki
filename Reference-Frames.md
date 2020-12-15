@@ -66,12 +66,12 @@ z =
 \begin{bmatrix}
 v_{x, wheels}\\
 v_{y, wheels}\\
-\theta_{z, wheels}
 \theta_{x, IMU}\\
 \theta_{y, IMU}\\
 \theta_{z, IMU}\\
 \omega_{x, IMU}\\
 \omega_{y, IMU}\\
+\omega_{z, wheels}\\
 \omega_{z, IMU}\\
 \alpha_{x, IMU}\\
 \alpha_{y, IMU}\\
