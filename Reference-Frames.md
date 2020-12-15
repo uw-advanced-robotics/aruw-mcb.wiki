@@ -12,9 +12,13 @@ j
 ## Equations of motion
 
 ```math
-x_{k, world} = x_{k - 1, world} + v_{x, chassis} \cdot cos \theta * \delta + \frac{1}{2} \cdot v_{x, chassis} \cdot \cos{\theta_z} \cdot \delta^2\\
-y_{k, world} = y_{k - 1, world} + v_{y, chassis} \cdot cos \theta * \delta + \frac{1}{2} \cdot v_{y, chassis} \cdot \sin{\theta_z} \cdot \delta^2\\
+x_{k, world} = x_{k - 1, world} + v_{x, chassis} \cdot cos \theta \cdot \delta + \frac{1}{2} \cdot v_{x, chassis} \cdot \cos{\theta_z} \cdot \delta^2\\\\
+y_{k, world} = y_{k - 1, world} + v_{y, chassis} \cdot cos \theta \cdot \delta + \frac{1}{2} \cdot v_{y, chassis} \cdot \sin{\theta_z} \cdot \delta^2
 ```
+
+## Kalman filter related matrices and equations
+
+### State vector, x
 
 ```math
 x = 
@@ -31,6 +35,48 @@ v_y\\
 \omega_z\\
 \alpha_x\\
 \alpha_y\\
-\alpha_z\\
+\alpha_z
 \end{bmatrix}
 ```
+
+Should the state vector include rotational acceleration?
+
+```math
+x = 
+\begin{bmatrix}
+x\\
+y\\
+v_x\\
+v_y\\
+\theta_x\\
+\theta_y\\
+\theta_z\\
+\omega_x\\
+\omega_y\\
+\omega_z
+\end{bmatrix}
+```
+
+### State equation, f
+
+### Measurement vector, z
+
+```math
+z = 
+\begin{bmatrix}
+v_{x, wheels}\\
+v_{y, wheels}\\
+\theta_{z, wheels}
+\theta_{x, IMU}\\
+\theta_{y, IMU}\\
+\theta_{z, IMU}\\
+\omega_{x, IMU}\\
+\omega_{y, IMU}\\
+\omega_{z, IMU}\\
+\alpha_{x, IMU}\\
+\alpha_{y, IMU}\\
+\alpha_{z, IMU}
+\end{bmatrix}
+```
+
+### Measurement equation, h
