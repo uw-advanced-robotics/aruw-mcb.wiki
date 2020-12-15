@@ -9,13 +9,6 @@ j
 <img src="uploads/soldier_ref_frame_images_superimposed.png" width=600px>
 
 
-## Equations of motion
-
-```math
-x_{k, world} = x_{k - 1, world} + (v_{x, chassis} \cdot \cos{\theta_z} - v_{y, chassis} \sin{\theta_z}) \cdot \delta + \frac{1}{2} (v_{x, chassis} \cdot \cos{\theta_z} + v_{y, chassis} \cdot \sin{\theta_z}) \cdot \delta^2\\\\
-y_{k, world} = y_{k - 1, world} + (v_{x, chassis} \cdot \sin{\theta_z} - v_{y, chassis} \cos{\theta_z}) \cdot \delta + \frac{1}{2} (v_{x, chassis} \cdot \sin{\theta_z} + v_{y, chassis} \cdot \cos{\theta_z}) \cdot \delta^2
-```
-
 ## Kalman filter related matrices and equations
 
 ### State vector, x
@@ -59,21 +52,38 @@ v_{y, world}\\
 \end{bmatrix}
 ```
 
-### State equation, f
+## Equations of motion in terms of state matrix variables
+
+```math
+x_{k, world} = x_{k - 1, world} + v_{x, k - 1, world} \sigma\\
+y_{k, world} = y_{k - 1, world} + v_{y, k - 1, world} \sigma\\
+\theta_{(x, y, z), k} = \theta_{(x, y, z), k - 1} \omega_{(x, y, z), k - 1} \sigma\\
+\omega_{(x, y, z), k} = \omega_{(x, y, z), k - 1}
+```
+
+### State matrix, F
 
 (without rotational acceleration)
 
 ```math
-f(x) = 
+F = 
 \begin{bmatrix}
 1 & 0 & \sigma & 0 & 0 & 0 & 0 & 0 & 0 & 0\\
-0 & 1 & 0 & \sigma & 0 & 0 & 0 & 0 & 0 & 0
+0 & 1 & 0 & \sigma & 0 & 0 & 0 & 0 & 0 & 0\\
+0 & 0 & 1 & 0 & 0 & 0 & 0 & 0 & 0 & 0\\
+0 & 0 & 0 & 1 & 0 & 0 & 0 & 0 & 0 & 0\\
+0 & 0 & 0 & 0 & 1 & 0 & 0 & \sigma & 0 & 0\\
+0 & 0 & 0 & 0 & 0 & 1 & 0 & 0 & \sigma & 0\\
+0 & 0 & 0 & 0 & 0 & 0 & 1 & 0 & 0 & \sigma\\
+0 & 0 & 0 & 0 & 0 & 0 & 0 & 1 & 0 & 0\\
+0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 1 & 0\\
+0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 1
 \end{bmatrix}
 ```
 
 ### Measurement vector, z
 
-```math
+<!-- ```math
 z = 
 \begin{bmatrix}
 v_{x, chassis}\\
@@ -89,6 +99,42 @@ v_{y, chassis}\\
 \alpha_{y, IMU}\\
 \alpha_{z, IMU}
 \end{bmatrix}
+``` -->
+
+(without acceleration)
+
+```math
+z = 
+\begin{bmatrix}
+v_{x, chassis}\\
+v_{y, chassis}\\
+\theta_{x, IMU}\\
+\theta_{y, IMU}\\
+\theta_{z, IMU}\\
+\omega_{x, IMU}\\
+\omega_{y, IMU}\\
+\omega_{z, wheels}\\
+\omega_{z, IMU}\\
+\end{bmatrix}
+```
+
+## Equations of motion of measured variables in terms of state variables
+
+<!-- ```math
+x_{k, world} = x_{k - 1, world} + (v_{x, chassis} \cdot \cos{\theta_z} - v_{y, chassis} \sin{\theta_z}) \cdot \delta + \frac{1}{2} (v_{x, chassis} \cdot \cos{\theta_z} + v_{y, chassis} \cdot \sin{\theta_z}) \cdot \delta^2\\\\
+y_{k, world} = y_{k - 1, world} + (v_{x, chassis} \cdot \sin{\theta_z} - v_{y, chassis} \cos{\theta_z}) \cdot \delta + \frac{1}{2} (v_{x, chassis} \cdot \sin{\theta_z} + v_{y, chassis} \cdot \cos{\theta_z}) \cdot \delta^2
+``` -->
+
+```math
+v_{k, x, chassis} = v_{k - 1, x, world} \cos{\theta_z} + v_{k - 1, y, world} \sin{\theta_z}
+v_{k, y, chassis} = v_{k - 1, y, world} \cos{\theta_z} - v_{k - 1, x, world} \sin{\theta_z}
 ```
 
 ### Measurement equation, h
+
+```math
+h(x) =
+\begin{bmatrix}
+
+\end{bmatrix}
+```
