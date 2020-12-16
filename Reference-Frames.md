@@ -162,9 +162,9 @@ h(x) =
 \begin{bmatrix}
 v_{x, world} \cos{\theta_{z}} - v_{y, world} \sin{\theta_{z}}\\
 v_{x, world} \sin{\theta_{z}} + v_{y, world} \cos{\theta_{z}}\\
-\theta_{x, IMU} + \omega_{x, IMU}\\
-\theta_{y, IMU} + \omega_{y, IMU}\\
-\theta_{z, IMU} + \omega_{z, IMU}\\
+\theta_{x, IMU} + \omega_{x, IMU} \delta\\
+\theta_{y, IMU} + \omega_{y, IMU} \delta\\
+\theta_{z, IMU} + \omega_{z, IMU} \delta\\
 \omega_{x, IMU}\\
 \omega_{y, IMU}\\
 \omega_{z, IMU}\\
