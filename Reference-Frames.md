@@ -83,10 +83,8 @@ a_{z, k, world} = a_{z, k - 1, world}\\
 
 ### State matrix, F
 
-TODO
-
 We use a state matrix here instead of a state equation because converting from $`x_{k - 1}`$ to
-$`x_{k}`$.
+$`x_{k}`$ is linear.
 
 ```math
 F = 
@@ -126,6 +124,9 @@ v_{y, chassis}\\
 \omega_{y, IMU}\\
 \omega_{z, wheels}\\
 \omega_{z, IMU}\\
+\alpha_{x, IMU}\\
+\alpha_{y, IMU}\\
+\alpha_{z, IMU}
 \end{bmatrix}
 ```
 
@@ -146,7 +147,8 @@ TODO most of the angle stuff is wrong
 
 The following equations define an extended kalman filter that may measure the state of
 motion of the chassis at some given time $`t`$. Acceleration is not included in the state vector and
-no z direction is measured as well for simplification.
+no z direction is measured as well for simplification. This means $`\theta_x`$ and $`\theta_y`$ are
+also not included.
 
 ### State vector, x
 
@@ -157,11 +159,7 @@ x_{world}\\
 y_{world}\\
 v_{x, world}\\
 v_{y, world}\\
-\theta_{x, world}\\
-\theta_{y, world}\\
 \theta_{z, world}\\
-\omega_{x, world}\\
-\omega_{y, world}\\
 \omega_{z, world}
 \end{bmatrix}
 ```
@@ -177,21 +175,15 @@ y_{k, world} = y_{k - 1, world} + v_{y, k - 1, world} \sigma\\
 
 ### State matrix, F
 
-(without rotational acceleration)
-
 ```math
 F = 
 \begin{bmatrix}
-1 & 0 & \sigma & 0 & 0 & 0 & 0 & 0 & 0 & 0\\
-0 & 1 & 0 & \sigma & 0 & 0 & 0 & 0 & 0 & 0\\
-0 & 0 & 1 & 0 & 0 & 0 & 0 & 0 & 0 & 0\\
-0 & 0 & 0 & 1 & 0 & 0 & 0 & 0 & 0 & 0\\
-0 & 0 & 0 & 0 & 1 & 0 & 0 & \sigma & 0 & 0\\
-0 & 0 & 0 & 0 & 0 & 1 & 0 & 0 & \sigma & 0\\
-0 & 0 & 0 & 0 & 0 & 0 & 1 & 0 & 0 & \sigma\\
-0 & 0 & 0 & 0 & 0 & 0 & 0 & 1 & 0 & 0\\
-0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 1 & 0\\
-0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 1
+1 & 0 & \sigma & 0 & 0 & 0\\
+0 & 1 & 0 & \sigma & 0 & 0\\
+0 & 0 & 1 & 0 & 0 & 0\\
+0 & 0 & 0 & 1 & 0 & 0\\
+0 & 0 & 0 & 0 & 1 & \sigma\\
+0 & 0 & 0 & 0 & 0 & 1\\
 \end{bmatrix}
 ```
 
@@ -202,11 +194,7 @@ z =
 \begin{bmatrix}
 v_{x, chassis}\\
 v_{y, chassis}\\
-\theta_{x, IMU}\\
-\theta_{y, IMU}\\
 \theta_{z, IMU}\\
-\omega_{x, IMU}\\
-\omega_{y, IMU}\\
 \omega_{z, wheels}\\
 \omega_{z, IMU}\\
 \end{bmatrix}
@@ -236,7 +224,8 @@ v_{x, world} \sin{\theta_z} + v_{y, world} \cos{\theta_z}
 \end{bmatrix}
 ```
 
-For 3D, a 3D rotation matrix may be used to obtain a satisfactory result.
+Since we are ignoring any rotation of the robot about its about the x or y axis,
+$`\theta_{z, world} = \theta_{z, chassis}`$ and $`\sigma_{z, world} = \sigma_{z, chassis}`$.
 
 ### Measurement equation, h
 
@@ -245,11 +234,7 @@ h(x) =
 \begin{bmatrix}
 v_{x, world} \cos{\theta_{z}} - v_{y, world} \sin{\theta_{z}}\\
 v_{x, world} \sin{\theta_{z}} + v_{y, world} \cos{\theta_{z}}\\
-\theta_{x, IMU} + \omega_{x, IMU} \delta\\
-\theta_{y, IMU} + \omega_{y, IMU} \delta\\
-\theta_{z, IMU} + \omega_{z, IMU} \delta\\
-\omega_{x, IMU}\\
-\omega_{y, IMU}\\
+\theta_{z, IMU}\\
 \omega_{z, IMU}\\
 \omega_{z, IMU}\\
 \end{bmatrix}
