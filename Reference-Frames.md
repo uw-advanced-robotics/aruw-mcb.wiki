@@ -52,6 +52,11 @@ v_{y, world}\\
 \end{bmatrix}
 ```
 
+```math
+\theta_x = \mathbb{pitch}
+\theta_y = \mathbb{roll}
+```
+
 ## Equations of motion in terms of state matrix variables
 
 ```math
@@ -125,16 +130,44 @@ x_{k, world} = x_{k - 1, world} + (v_{x, chassis} \cdot \cos{\theta_z} - v_{y, c
 y_{k, world} = y_{k - 1, world} + (v_{x, chassis} \cdot \sin{\theta_z} - v_{y, chassis} \cos{\theta_z}) \cdot \delta + \frac{1}{2} (v_{x, chassis} \cdot \sin{\theta_z} + v_{y, chassis} \cdot \cos{\theta_z}) \cdot \delta^2
 ``` -->
 
+
+To convert a velocity vector from world relative to chassis relative, perform the following
+rotation matrix:
+
 ```math
-v_{k, x, chassis} = v_{k - 1, x, world} \cos{\theta_z} + v_{k - 1, y, world} \sin{\theta_z}
-v_{k, y, chassis} = v_{k - 1, y, world} \cos{\theta_z} - v_{k - 1, x, world} \sin{\theta_z}
+\begin{bmatrix}
+v_{x, chassis}\\
+v_{y, chassis}
+\end{bmatrix} =
+\begin{bmatrix}
+\cos{\theta_z} & -\sin{\theta_z}\\
+\sin{\theta_z} &  \cos{\theta_z}
+\end{bmatrix}
+\begin{bmatrix}
+v_{x, world}\\
+v_{y, world}\\
+\end{bmatrix} =
+\begin{bmatrix}
+v_{x, world} \cos{\theta_z} - v_{y, world} \sin{\theta_z}\\
+v_{x, world} \sin{\theta_z} + v_{y, world} \cos{\theta_z}
+\end{bmatrix}
 ```
+
+For 3D, a 3D rotation matrix may be used to obtain a satisfactory result.
 
 ### Measurement equation, h
 
 ```math
 h(x) =
 \begin{bmatrix}
-
+v_{x, world} \cos{\theta_{z}} - v_{y, world} \sin{\theta_{z}}\\
+v_{x, world} \sin{\theta_{z}} + v_{y, world} \cos{\theta_{z}}\\
+\theta_{x, IMU} + \omega_{x, IMU}\\
+\theta_{y, IMU} + \omega_{y, IMU}\\
+\theta_{z, IMU} + \omega_{z, IMU}\\
+\omega_{x, IMU}\\
+\omega_{y, IMU}\\
+\omega_{z, IMU}\\
+\omega_{z, IMU}\\
 \end{bmatrix}
 ```
