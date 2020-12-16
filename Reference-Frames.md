@@ -1,19 +1,121 @@
+The below image shows a topological image of the chassis and world reference frames. The world
+reference frame has an origin defined by where the robot starts. The chassis reference frame for our
+purposes is defined to have an origin in the middle point of the wheelbase. In the chassis frame,
+"x" is forward, "y" is to the left of forward, and "z" is straight up (not shown in the image below).
+
+Then define the amount the robot has moved in the world reference frame by comparing the difference
+between the position of the chassis and world reference frames. In the diagram, for some direction
+d, this is indicated as `$\Delta d_{world}$`, but in vectors and matrices below this will simply be
+defined as `d_{world}`. The topological image also illustrates `$\theta_z$`, which is the yaw angle
+offset of the chassis reference frame relative to the world reference frame. This is given by the
+yaw angle calculated via IMU accelerometer and gyroscope readings.
+
 <img src="uploads/soldier_ref_frame_image_topological.png" width=600px>
 
-j
+This image shows the chassis and world reference frames side by side in 3D. When the world relative
+reference frame is initialized on startup, the position of the chassis and world frames are
+identical. The image here shows the world reference frame is lower and to the left of the chassis,
+indicating that since initialization, the chassis has moved to the right and up.
 
 <img src="uploads/soldier_ref_frame_images_side.png" width=600px>
 
-j
+Superimposing the chassis and world frames in 3D allows us to focus on defining the other angles, 
+`$\theta_x$` and `$\theta_y$`. The image below shows that by finding the angle difference between
+`$z_{world}$` and `$z_{chassis}$` and then decomposing the angle difference onto the world's x and y
+axis, one can find the angles `$\theta_x$` and `$\theta_y$`. Also note that some angle `$\theta_a$` is
+always normal to the axis `$a$`. The same is true for the x, y, and z components.
 
 <img src="uploads/soldier_ref_frame_images_superimposed.png" width=600px>
 
+All of the following kalman filter implementations define  an extended kalman filter that may
+measure the state of motion of the chassis at some given time `$t$`. For all implementations, the
+state vector is defined to be in the world relative frame. Many of the measurements are not done in
+world relative frame, which is where using an extended kalman filter comes in to perform nonlinear
+transformations from chassis to world relative coordinates.
 
-## Kalman filter related matrices and equations
+## Kalman filter related matrices and equations, all states
+
+In this implementation, all possible states are included, including acceleration and the z
+direction. 
 
 ### State vector, x
 
-All rotation is implicitly measured relative to the static world reference frame.
+```math
+x =
+\begin{bmatrix}
+x_{world}\\
+y_{world}\\
+z_{world}\\
+v_{x, world}\\
+v_{y, world}\\
+v_{z, world}\\
+a_{x, world}\\
+a_{y, world}\\
+a_{z, world}\\
+\theta_{x, world}\\
+\theta_{y, world}\\
+\theta_{z, world}\\
+\omega_{x, world}\\
+\omega_{y, world}\\
+\omega_{z, world}\\
+\alpha_{x, world}\\
+\alpha_{y, world}\\
+\alpha_{z, world}\\
+\end{bmatrix}
+```
+
+#### Equations of motion in terms of state matrix variables
+
+```math
+x_{k, world} = x_{k - 1, world} + v_{x, k - 1, world} \sigma + a_{x, k - 1, world} \sigma^2\\
+y_{k, world} = y_{k - 1, world} + v_{y, k - 1, world} \sigma + a_{y, k - 1, world} \sigma^2\\
+z_{k, world} = z_{k - 1, world} + v_{z, k - 1, world} \sigma + a_{z, k - 1, world} \sigma^2\\
+v_{x, k, world} = a_{x, k - 1, world} \sigma\\
+v_{y, k, world} = a_{y, k - 1, world} \sigma\\
+v_{z, k, world} = a_{z, k - 1, world} \sigma\\
+a_{x, k, world} = a_{x, k - 1, world}\\
+a_{y, k, world} = a_{y, k - 1, world}\\
+a_{z, k, world} = a_{z, k - 1, world}\\
+\theta_{(x, y, z), k} = \theta_{(x, y, z), k - 1} + \omega_{(x, y, z), k - 1} \sigma + \alpha_{(x, y, z), k - 1} \sigma^2 \\
+\omega_{(x, y, z), k} = \omega_{(x, y, z), k - 1} + \alpha_{(x, y, z), k - 1} \sigma
+\alpha_{(x, y, z), k} = \alpha_{(x, y, z), k - 1}
+```
+
+### State matrix, F
+
+TODO
+
+We use a state matrix here instead of a state equation because converting from `$x_{k - 1}$` to
+`$x_{k}$`.
+
+```math
+F = 
+\begin{bmatrix}
+1 & 0 & 0 & \sigma & 0 & 0 & \frac{1}{2} \sigma^2 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0\\
+\end{bmatrix}
+```
+
+### Measurement vector, z
+#### Equations of motion of measured variables in terms of state variables
+### Measurement equation, h
+
+## Kalman filter related matrices and equations, no acceleration
+#### Equations of motion in terms of state matrix variables
+### State vector, x
+### State matrix, F
+### Measurement vector, z
+#### Equations of motion of measured variables in terms of state variables
+### Measurement equation, h
+
+## Kalman filter related matrices and equations, no acceleration, no z direction
+
+TODO most of the angle stuff is wrong
+
+The following equations define an extended kalman filter that may measure the state of
+motion of the chassis at some given time `$t$`. Acceleration is not included in the state vector and
+no z direction is measured as well for simplification.
+
+### State vector, x
 
 ```math
 x = 
@@ -22,42 +124,16 @@ x_{world}\\
 y_{world}\\
 v_{x, world}\\
 v_{y, world}\\
-\theta_x\\
-\theta_y\\
-\theta_z\\
-\omega_x\\
-\omega_y\\
-\omega_z\\
-\alpha_x\\
-\alpha_y\\
-\alpha_z
+\theta_{x, world}\\
+\theta_{y, world}\\
+\theta_{z, world}\\
+\omega_{x, world}\\
+\omega_{y, world}\\
+\omega_{z, world}
 \end{bmatrix}
 ```
 
-Should the state vector include rotational acceleration?
-
-```math
-x = 
-\begin{bmatrix}
-x_{world}\\
-y_{world}\\
-v_{x, world}\\
-v_{y, world}\\
-\theta_x\\
-\theta_y\\
-\theta_z\\
-\omega_x\\
-\omega_y\\
-\omega_z
-\end{bmatrix}
-```
-
-```math
-\theta_x = \mathbb{pitch}
-\theta_y = \mathbb{roll}
-```
-
-## Equations of motion in terms of state matrix variables
+#### Equations of motion in terms of state matrix variables
 
 ```math
 x_{k, world} = x_{k - 1, world} + v_{x, k - 1, world} \sigma\\
@@ -123,13 +199,7 @@ v_{y, chassis}\\
 \end{bmatrix}
 ```
 
-## Equations of motion of measured variables in terms of state variables
-
-<!-- ```math
-x_{k, world} = x_{k - 1, world} + (v_{x, chassis} \cdot \cos{\theta_z} - v_{y, chassis} \sin{\theta_z}) \cdot \delta + \frac{1}{2} (v_{x, chassis} \cdot \cos{\theta_z} + v_{y, chassis} \cdot \sin{\theta_z}) \cdot \delta^2\\\\
-y_{k, world} = y_{k - 1, world} + (v_{x, chassis} \cdot \sin{\theta_z} - v_{y, chassis} \cos{\theta_z}) \cdot \delta + \frac{1}{2} (v_{x, chassis} \cdot \sin{\theta_z} + v_{y, chassis} \cdot \cos{\theta_z}) \cdot \delta^2
-``` -->
-
+#### Equations of motion of measured variables in terms of state variables
 
 To convert a velocity vector from world relative to chassis relative, perform the following
 rotation matrix:
