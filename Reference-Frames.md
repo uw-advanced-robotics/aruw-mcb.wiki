@@ -5,8 +5,8 @@ purposes is defined to have an origin in the middle point of the wheelbase. In t
 
 Then define the amount the robot has moved in the world reference frame by comparing the difference
 between the position of the chassis and world reference frames. In the diagram, for some direction
-d, this is indicated as `$\Delta d_{world}$`, but in vectors and matrices below this will simply be
-defined as `d_{world}`. The topological image also illustrates `$\theta_z$`, which is the yaw angle
+d, this is indicated as $`\Delta d_{world}`$, but in vectors and matrices below this will simply be
+defined as `d_{world}`. The topological image also illustrates $`\theta_z`$, which is the yaw angle
 offset of the chassis reference frame relative to the world reference frame. This is given by the
 yaw angle calculated via IMU accelerometer and gyroscope readings.
 
@@ -20,15 +20,15 @@ indicating that since initialization, the chassis has moved to the right and up.
 <img src="uploads/soldier_ref_frame_images_side.png" width=600px>
 
 Superimposing the chassis and world frames in 3D allows us to focus on defining the other angles, 
-`$\theta_x$` and `$\theta_y$`. The image below shows that by finding the angle difference between
-`$z_{world}$` and `$z_{chassis}$` and then decomposing the angle difference onto the world's x and y
-axis, one can find the angles `$\theta_x$` and `$\theta_y$`. Also note that some angle `$\theta_a$` is
-always normal to the axis `$a$`. The same is true for the x, y, and z components.
+$`\theta_x`$ and $`\theta_y`$. The image below shows that by finding the angle difference between
+$`z_{world}`$ and $`z_{chassis}`$ and then decomposing the angle difference onto the world's x and y
+axis, one can find the angles $`\theta_x`$ and $`\theta_y`$. Also note that some angle $`\theta_a`$ is
+always normal to the axis $`a`$. The same is true for the x, y, and z components.
 
 <img src="uploads/soldier_ref_frame_images_superimposed.png" width=600px>
 
 All of the following kalman filter implementations define  an extended kalman filter that may
-measure the state of motion of the chassis at some given time `$t$`. For all implementations, the
+measure the state of motion of the chassis at some given time $`t`$. For all implementations, the
 state vector is defined to be in the world relative frame. Many of the measurements are not done in
 world relative frame, which is where using an extended kalman filter comes in to perform nonlinear
 transformations from chassis to world relative coordinates.
@@ -85,8 +85,8 @@ a_{z, k, world} = a_{z, k - 1, world}\\
 
 TODO
 
-We use a state matrix here instead of a state equation because converting from `$x_{k - 1}$` to
-`$x_{k}$`.
+We use a state matrix here instead of a state equation because converting from $`x_{k - 1}`$ to
+$`x_{k}`$.
 
 ```math
 F = 
@@ -112,7 +112,7 @@ F =
 TODO most of the angle stuff is wrong
 
 The following equations define an extended kalman filter that may measure the state of
-motion of the chassis at some given time `$t$`. Acceleration is not included in the state vector and
+motion of the chassis at some given time $`t`$. Acceleration is not included in the state vector and
 no z direction is measured as well for simplification.
 
 ### State vector, x
