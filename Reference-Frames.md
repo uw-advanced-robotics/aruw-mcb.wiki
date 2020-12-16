@@ -117,20 +117,39 @@ z =
 \begin{bmatrix}
 v_{x, chassis}\\
 v_{y, chassis}\\
-\theta_{x, IMU}\\
-\theta_{y, IMU}\\
-\theta_{z, IMU}\\
-\omega_{x, IMU}\\
-\omega_{y, IMU}\\
+\theta_{x, chassis}\\
+\theta_{y, chassis}\\
+\theta_{z, chassis}\\
+\omega_{x, chassis}\\
+\omega_{y, chassis}\\
 \omega_{z, wheels}\\
-\omega_{z, IMU}\\
-\alpha_{x, IMU}\\
-\alpha_{y, IMU}\\
-\alpha_{z, IMU}
+\omega_{z, chassis}\\
+\alpha_{x, chassis}\\
+\alpha_{y, chassis}\\
+\alpha_{z, chassis}
 \end{bmatrix}
 ```
 
 #### Equations of motion of measured variables in terms of state variables
+
+```math
+\begin{bmatrix}
+v_x\\
+v_y\\
+v_z
+\end{bmatrix}_{chassis} =
+\begin{bmatrix}
+\cos{\theta_z}\cos{\theta_y} & \cos{\theta_z}\sin{\theta_x}-\sin{\theta_z}\cos{\theta_x} & \cos{\theta_z}\sin{\theta_y}\cos{\theta_x}-\sin{\theta_z}\sin{\theta_x}\\
+\sin{\theta_z}\cos{\theta_y} & \sin{\theta_z}\sin{\theta_x}+\cos{\theta_z}\cos{\theta_x} & \sin{\theta_z}\sin{\theta_y}\cos{\theta_x}-\cos{\theta_z}\sin{\theta_x}\\
+-\sin{\theta_y} & \cos{\theta_y}\sin{\theta_x} & \cos{\theta_y}\cos{\theta_x}\\
+\end{bmatrix}_{chassis}
+\begin{bmatrix}
+v_x\\
+v_y\\
+v_z
+\end{bmatrix}_{world}
+```
+
 ### Measurement equation, h
 
 ## Kalman filter related matrices and equations, no acceleration
@@ -194,9 +213,9 @@ z =
 \begin{bmatrix}
 v_{x, chassis}\\
 v_{y, chassis}\\
-\theta_{z, IMU}\\
+\theta_{z, chassis}\\
 \omega_{z, wheels}\\
-\omega_{z, IMU}\\
+\omega_{z, chassis}\\
 \end{bmatrix}
 ```
 
@@ -234,8 +253,8 @@ h(x) =
 \begin{bmatrix}
 v_{x, world} \cos{\theta_{z}} - v_{y, world} \sin{\theta_{z}}\\
 v_{x, world} \sin{\theta_{z}} + v_{y, world} \cos{\theta_{z}}\\
-\theta_{z, IMU}\\
-\omega_{z, IMU}\\
-\omega_{z, IMU}\\
+\theta_{z, chassis}\\
+\omega_{z, chassis}\\
+\omega_{z, chassis}\\
 \end{bmatrix}
 ```
