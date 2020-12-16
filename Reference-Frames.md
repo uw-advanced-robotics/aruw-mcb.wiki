@@ -6,7 +6,7 @@ purposes is defined to have an origin in the middle point of the wheelbase. In t
 Then define the amount the robot has moved in the world reference frame by comparing the difference
 between the position of the chassis and world reference frames. In the diagram, for some direction
 d, this is indicated as $`\Delta d_{world}`$, but in vectors and matrices below this will simply be
-defined as `d_{world}`. The topological image also illustrates $`\theta_z`$, which is the yaw angle
+defined as $`d_{world}`$. The topological image also illustrates $`\theta_z`$, which is the yaw angle
 offset of the chassis reference frame relative to the world reference frame. This is given by the
 yaw angle calculated via IMU accelerometer and gyroscope readings.
 
@@ -92,10 +92,43 @@ $`x_{k}`$.
 F = 
 \begin{bmatrix}
 1 & 0 & 0 & \sigma & 0 & 0 & \frac{1}{2} \sigma^2 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0\\
+0 & 1 & 0 & 0 & \sigma & 0 & 0 & \frac{1}{2} \sigma^2 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0\\
+0 & 0 & 1 & 0 & 0 & \sigma & 0 & 0 & \frac{1}{2} \sigma^2 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0\\
+0 & 0 & 0 & 1 & 0 & 0 & \sigma & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0\\
+0 & 0 & 0 & 0 & 1 & 0 & 0 & \sigma & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0\\
+0 & 0 & 0 & 0 & 0 & 1 & 0 & 0 & \sigma & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0\\
+0 & 0 & 0 & 0 & 0 & 0 & 1 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0\\
+0 & 0 & 0 & 0 & 0 & 0 & 0 & 1 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0\\
+0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 1 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0\\
+0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 1 & 0 & 0 & \sigma & 0 & 0 & \frac{1}{2} \sigma^2 & 0 & 0\\
+0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 1 & 0 & 0 & \sigma & 0 & 0 & \frac{1}{2} \sigma^2 & 0\\
+0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 1 & 0 & 0 & \sigma & 0 & 0 & \frac{1}{2} \sigma^2\\
+0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 1 & 0 & 0 & \sigma & 0 & 0\\
+0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 1 & 0 & 0 & \sigma & 0\\
+0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 1 & 0 & 0 & \sigma\\
+0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 1 & 0 & 0\\
+0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 1 & 0\\
+0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 1\\
 \end{bmatrix}
 ```
 
 ### Measurement vector, z
+
+```math
+z = 
+\begin{bmatrix}
+v_{x, chassis}\\
+v_{y, chassis}\\
+\theta_{x, IMU}\\
+\theta_{y, IMU}\\
+\theta_{z, IMU}\\
+\omega_{x, IMU}\\
+\omega_{y, IMU}\\
+\omega_{z, wheels}\\
+\omega_{z, IMU}\\
+\end{bmatrix}
+```
+
 #### Equations of motion of measured variables in terms of state variables
 ### Measurement equation, h
 
@@ -163,26 +196,6 @@ F =
 ```
 
 ### Measurement vector, z
-
-<!-- ```math
-z = 
-\begin{bmatrix}
-v_{x, chassis}\\
-v_{y, chassis}\\
-\theta_{x, IMU}\\
-\theta_{y, IMU}\\
-\theta_{z, IMU}\\
-\omega_{x, IMU}\\
-\omega_{y, IMU}\\
-\omega_{z, wheels}\\
-\omega_{z, IMU}\\
-\alpha_{x, IMU}\\
-\alpha_{y, IMU}\\
-\alpha_{z, IMU}
-\end{bmatrix}
-``` -->
-
-(without acceleration)
 
 ```math
 z = 
