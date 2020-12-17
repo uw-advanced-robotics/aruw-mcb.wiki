@@ -132,23 +132,52 @@ v_{y, chassis}\\
 
 #### Equations of motion of measured variables in terms of state variables
 
+A rotation matrix to convert world frame to body frame given chassis IMU data is used.
+
+Let the matrix below be defined as $`R`$:
+
+```math
+R = 
+\begin{bmatrix}
+\cos{\theta_z}\cos{\theta_y} & \cos{\theta_z}\sin{\theta_x}-\sin{\theta_z}\cos{\theta_x} & \cos{\theta_z}\sin{\theta_y}\cos{\theta_x}-\sin{\theta_z}\sin{\theta_x}\\
+\sin{\theta_z}\cos{\theta_y} & \sin{\theta_z}\sin{\theta_x}+\cos{\theta_z}\cos{\theta_x} & \sin{\theta_z}\sin{\theta_y}\cos{\theta_x}-\cos{\theta_z}\sin{\theta_x}\\
+-\sin{\theta_y} & \cos{\theta_y}\sin{\theta_x} & \cos{\theta_y}\cos{\theta_x}\\
+\end{bmatrix}_{world}
+```
+
+<!-- See Pose Estimation of a Mobile Robot Based on Fusion of IMU Data and Vision Data Using an Extended Kalman Filter, page 7 -->
+
+So the following statements may be defined:
+
 ```math
 \begin{bmatrix}
 v_x\\
 v_y\\
 v_z
 \end{bmatrix}_{chassis} =
-\begin{bmatrix}
-\cos{\theta_z}\cos{\theta_y} & \cos{\theta_z}\sin{\theta_x}-\sin{\theta_z}\cos{\theta_x} & \cos{\theta_z}\sin{\theta_y}\cos{\theta_x}-\sin{\theta_z}\sin{\theta_x}\\
-\sin{\theta_z}\cos{\theta_y} & \sin{\theta_z}\sin{\theta_x}+\cos{\theta_z}\cos{\theta_x} & \sin{\theta_z}\sin{\theta_y}\cos{\theta_x}-\cos{\theta_z}\sin{\theta_x}\\
--\sin{\theta_y} & \cos{\theta_y}\sin{\theta_x} & \cos{\theta_y}\cos{\theta_x}\\
-\end{bmatrix}_{chassis}
+R
 \begin{bmatrix}
 v_x\\
 v_y\\
 v_z
 \end{bmatrix}_{world}
 ```
+
+```math
+\begin{bmatrix}
+\theta_x\\
+\theta_y\\
+\theta_z
+\end{bmatrix}_{chassis} =
+R
+\begin{bmatrix}
+\theta_x\\
+\theta_y\\
+\theta_z
+\end{bmatrix}_{world}
+```
+
+etc.
 
 ### Measurement equation, h
 
@@ -251,10 +280,22 @@ $`\theta_{z, world} = \theta_{z, chassis}`$ and $`\sigma_{z, world} = \sigma_{z,
 ```math
 h(x) =
 \begin{bmatrix}
-v_{x, world} \cos{\theta_{z}} - v_{y, world} \sin{\theta_{z}}\\
-v_{x, world} \sin{\theta_{z}} + v_{y, world} \cos{\theta_{z}}\\
-\theta_{z, chassis}\\
-\omega_{z, chassis}\\
-\omega_{z, chassis}\\
+v_{x, world} \cos{\theta_{z, world}} - v_{y, world} \sin{\theta_{z, world}}\\
+v_{x, world} \sin{\theta_{z, world}} + v_{y, world} \cos{\theta_{z, world}}\\
+\theta_{z, world}\\
+\omega_{z, world}\\
+\omega_{z, world}\\
+\end{bmatrix}
+```
+
+### Jacobian of h
+
+```math
+\begin{bmatrix}
+\cos{\theta_{z, world}} & -\sin{\theta_{z, world}} & 0 & 0 & - v_{x, world} \sin{\theta_{z, world}} - v_{y, world} \cos{\theta_{z, world}} & 0\\
+\sin{\theta_{z, world}} & \cos{\theta_{z, world}} & 0 & 0 & v_{x, world} \cos{\theta_{z, world}} - v_{y, world} \sin{\theta_{z, world}} & 0\\
+0 & 0 & 0 & 0 & 1 & 0\\
+0 & 0 & 0 & 0 & 0 & 1\\
+0 & 0 & 0 & 0 & 0 & 1
 \end{bmatrix}
 ```
