@@ -242,9 +242,9 @@ z =
 \begin{bmatrix}
 v_{x, chassis}\\
 v_{y, chassis}\\
-\theta_{z, chassis}\\
+\theta_{z, world}\\
 \omega_{z, wheels}\\
-\omega_{z, chassis}\\
+\omega_{z, world, IMU}\\
 \end{bmatrix}
 ```
 
@@ -292,8 +292,8 @@ v_{x, world} \sin{\theta_{z, world}} + v_{y, world} \cos{\theta_{z, world}}\\
 
 ```math
 \begin{bmatrix}
-\cos{\theta_{z, world}} & -\sin{\theta_{z, world}} & 0 & 0 & - v_{x, world} \sin{\theta_{z, world}} - v_{y, world} \cos{\theta_{z, world}} & 0\\
-\sin{\theta_{z, world}} & \cos{\theta_{z, world}} & 0 & 0 & v_{x, world} \cos{\theta_{z, world}} - v_{y, world} \sin{\theta_{z, world}} & 0\\
+0 & 0 & \cos{\theta_{z, world}} & -\sin{\theta_{z, world}} & -v_{x, world} \sin{\theta_{z, world}} - v_{y, world} \cos{\theta_{z, world}} & 0\\
+0 & 0 & \sin{\theta_{z, world}} &  \cos{\theta_{z, world}} &  v_{x, world} \cos{\theta_{z, world}} - v_{y, world} \sin{\theta_{z, world}} & 0\\
 0 & 0 & 0 & 0 & 1 & 0\\
 0 & 0 & 0 & 0 & 0 & 1\\
 0 & 0 & 0 & 0 & 0 & 1
