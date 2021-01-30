@@ -215,11 +215,12 @@ v_{y, world}\\
 ```
 
 #### Equations of motion in terms of state matrix variables
+##### these have been changed to reflect better equations
 
 ```math
 x_{k, world} = x_{k - 1, world} + v_{x, k - 1, world} \sigma\\
 y_{k, world} = y_{k - 1, world} + v_{y, k - 1, world} \sigma\\
-\theta_{(x, y, z), k} = \theta_{(x, y, z), k - 1} \omega_{(x, y, z), k - 1} \sigma\\
+\theta_{(x, y, z), k} = \theta_{(x, y, z), k - 1} + \omega_{(x, y, z), k - 1} \sigma\\
 \omega_{(x, y, z), k} = \omega_{(x, y, z), k - 1}
 ```
 
@@ -238,7 +239,7 @@ F =
 ```
 There is a huge problem with the state matrix. The problem lies in the 5th row. The math there does not make any sense in terms of a pure physics standpoint. 
 
-Theta = theta * omega * sigma?
+Theta = theta * omega * sigma is the original equation. 
 that would mean that the angle is the angle times angular velocity times time. That, logically gives angle^2. So the math is based on theta = theta + omega * sigma to give this.
 
 F should still be 
@@ -253,6 +254,8 @@ F =
 0 & 0 & 0 & 0 & 0 & 1\\
 \end{bmatrix}
 ```
+
+but the reference equation needs to be changed. Its been updated.
 
 ### Measurement vector, z
 
