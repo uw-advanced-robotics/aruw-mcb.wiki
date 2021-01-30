@@ -270,6 +270,10 @@ v_{y, chassis}\\
 \end{bmatrix}
 ```
 
+Pedantic Question: If z is based on a top-down view, how can it be based on vx and vy? Shouldn't it also be based on v_z? If not v_z, should we not use omega_x and omega_y as well as their counterparts that dont take into account rate of change - theta_x and theta_y? 
+
+Answer: The z here can be calculated based on the map. If we know where in the map we would be, it would allow us to automatically get our positioning based on height. Realistically speaking, its not tbe best. But its what we've got. 
+
 #### Equations of motion of measured variables in terms of state variables
 
 To convert a velocity vector from world relative to chassis relative, perform the following
