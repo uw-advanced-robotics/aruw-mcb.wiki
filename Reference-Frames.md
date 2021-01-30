@@ -191,12 +191,14 @@ etc.
 
 ## Kalman filter related matrices and equations, no acceleration, no z direction
 
-TODO most of the angle stuff is wrong
+TODO most of the angle stuff is wrong -> While this is still true, most of the math stuff is wrong based on pedantics and angular motion. If we take everything into consideration, and be logical about things, the math should function properly.
 
 The following equations define an extended kalman filter that may measure the state of
 motion of the chassis at some given time $`t`$. Acceleration is not included in the state vector and
 no z direction is measured as well for simplification. This means $`\theta_x`$ and $`\theta_y`$ are
 also not included.
+
+Some problems with this is that using t while keeping sigma is not appropriate. In most of these equations sigma is used instead of 't'. and while some physics texts use sigma for time, sigma is not always = time in terms of angular motion. Sometimes sigma, mathematically is 1/(sec*radians). Since radians are not really a real unit, it gets cancelled out. This is a problem if we dont use radians, but instead use degrees for theta and omega.
 
 ### State vector, x
 
@@ -223,6 +225,23 @@ y_{k, world} = y_{k - 1, world} + v_{y, k - 1, world} \sigma\\
 
 ### State matrix, F
 
+```math
+F = 
+\begin{bmatrix}
+1 & 0 & \sigma & 0 & 0 & 0\\
+0 & 1 & 0 & \sigma & 0 & 0\\
+0 & 0 & 1 & 0 & 0 & 0\\
+0 & 0 & 0 & 1 & 0 & 0\\
+0 & 0 & 0 & 0 & 1 & \sigma\\
+0 & 0 & 0 & 0 & 0 & 1\\
+\end{bmatrix}
+```
+There is a huge problem with the state matrix. The problem lies in the 5th row. The math there does not make any sense in terms of a pure physics standpoint. 
+
+Theta = theta * omega * sigma?
+that would mean that the angle is the angle times angular velocity times time. That, logically gives angle^2. So the math is based on theta = theta + omega * sigma to give this.
+
+F should still be 
 ```math
 F = 
 \begin{bmatrix}
