@@ -2,7 +2,9 @@ This is a brief guide on the directory layout of `aruw-mcb`.
 
 ## .`gitlab`
 
-Contains the [CI](Definitions#continuous-integration-ci) Docker image and build tools.
+Contains the
+[CI](https://gitlab.com/aruw/controls/aruwlib/-/wikis/Definitions#continuous-integration-ci) Docker
+image and build tools.
 
 ## `.vscode`
 
@@ -11,17 +13,21 @@ Contains VSCode project settings and tasks for building code through the VSCode 
 ## `aruw-mcb-project`
 
 The project folder contains all C++ source code, as well as some periphery build files and
-[HAL](Definitions#hardware-abstraction-layer-hal) generation tools.
+[HAL](https://gitlab.com/aruw/controls/aruwlib/-/wikis/Definitions#hardware-abstraction-layer-hal)
+generation tools.
 
 - **`aruw-mcb-project/modm`:** Contains generated modm build tools and HALs that are used when
-  building code to be deployed to the [MCB](Definitions#main-control-board-mcb).
+  building code to be deployed to the
+  [MCB](https://gitlab.com/aruw/controls/aruwlib/-/wikis/Definitions#main-control-board-mcb).
 - **`aruw-mcb-project/robot-type`:** Auto-generated file specifying the current robot we are
   targeting.
 - **`aruw-mcb-project/sim-modm`:** Contains generated modm build tools and HALs that are used when
-  building code to be ran on the [hosted target](Definitions#hosted-target).
+  building code to be ran on the [hosted
+  target](https://gitlab.com/aruw/controls/aruwlib/-/wikis/Definitions#hosted-target).
 - **`aruw-mcb-project/src`:** Contains all source code (not including any hosted [unit
-  tests](Definitions#unit-tests)).
-  - **`aruw-mcb-project/src/aruwlib`:** See the [definition here](Definitions#aruwlib)
+  tests](https://gitlab.com/aruw/controls/aruwlib/-/wikis/Definitions#unit-tests)).
+  - **`aruw-mcb-project/src/aruwlib`:** See the [definition
+    here](https://gitlab.com/aruw/controls/aruwlib/-/wikis/Definitions#aruwlib)
   - **`aruw-mcb-project/src/aruwsrc`:** Contains robot specific code that may change from year to
     year.
 - **`aruw-mcb-project/test`:** Contains all hosted unit tests. The structure of this directory
