@@ -1,0 +1,35 @@
+# Pushes changes to gitlab and github remotes
+
+Update hosted remotes:
+  stage: test
+  image: ubuntu:20.04
+  variables:
+    GIT_SUBMODULE_STRATEGY: recursive
+  before_script:
+    - apt-get update -y && apt-get install -yqqf curl openssh-client git unzip sshpass rsync --fix-missing
+    - 'which ssh-agent || ( apt-get update -y && apt-get install openssh-client git -y )'
+    - eval $(ssh-agent -s)
+    - echo "$SSH_PRIVATE_KEY_TOOLKIT" | base64 -d | ssh-add - > /dev/null
+
+    - mkdir -p ~/.ssh
+    - chmod 700 ~/.ssh
+
+    - ssh-keyscan gitlab.com >> ~/.ssh/known_hosts
+    - ssh-keyscan github.com >> ~/.ssh/known_hosts
+    - chmod 644 ~/.ssh/known_hosts
+
+    - git config --global user.email "robomstr@uw.edu"
+    - git config --global user.name "Gitlab Runner"
+
+    - git remote add review-origin git@gitlab.com:aruw/controls/mcb-wiki-review.git
+    - git remote add gitlab-origin git@gitlab.com:aruw/controls/aruw-mcb.wiki.git
+    - git remote add github-origin git@github.com:uw-advanced-robotics/aruw-mcb.wiki.git
+  script:
+    - git fetch review-origin
+    - git checkout master
+    - git pull review-origin master
+
+    - git push gitlab-origin master
+    - git push github-origin master
+  only:
+    - master
