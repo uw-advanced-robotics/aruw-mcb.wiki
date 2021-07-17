@@ -26,7 +26,7 @@ Update hosted remotes:
     - git remote add github-origin git@github.com:uw-advanced-robotics/aruw-mcb.wiki.git
   script:
     - git fetch review-origin
-    - git checkout master
+    - git checkout --track review-origin/master
     - git pull review-origin master
 
     - git push gitlab-origin master
