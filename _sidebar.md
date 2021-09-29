@@ -1,5 +1,9 @@
 **[Home](Home)**
 
+**Robot Interface Notes**
+
+- [Remote and Hardware Mappings](Remote-and-Hardware-Mappings)
+
 **Architecture Design**
 
 - [Directory Structure](Directory-Structure)
